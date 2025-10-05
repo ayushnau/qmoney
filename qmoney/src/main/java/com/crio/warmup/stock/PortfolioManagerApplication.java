@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.logging.log4j.ThreadContext;
 import org.springframework.web.client.RestTemplate;
+import java.util.ArrayList;
 
 
 public class PortfolioManagerApplication {
@@ -45,8 +46,16 @@ public class PortfolioManagerApplication {
   //  2. You can use "./gradlew build" to check if your code builds successfully.
 
   public static List<String> mainReadFile(String[] args) throws IOException, URISyntaxException {
+    ObjectMapper obj = getObjectMapper();
+    PortfolioTrade[] trades = obj.readValue(resolveFileFromResources(args[0]), PortfolioTrade[].class);
 
-     return Collections.emptyList();
+    List<String> lst = new ArrayList<>();
+    for(PortfolioTrade tde: trades){
+      System.out.println(tde.getSymbol());
+      lst.add(tde.getSymbol());
+    }
+    // https://chatgpt.com/share/68e22430-e788-8008-b2bb-c1cbd0e161b5
+     return lst;
   }
 
 
@@ -138,7 +147,8 @@ public class PortfolioManagerApplication {
     Thread.setDefaultUncaughtExceptionHandler(new UncaughtExceptionHandler());
     ThreadContext.put("runId", UUID.randomUUID().toString());
 
-    printJsonObject(mainReadFile(args));
+    // String[] v = new String[] { "trades.json" };
+      printJsonObject(mainReadFile(args));
 
 
 
