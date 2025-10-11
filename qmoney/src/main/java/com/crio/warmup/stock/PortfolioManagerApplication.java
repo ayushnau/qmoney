@@ -9,18 +9,13 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.apache.logging.log4j.ThreadContext;
 import org.springframework.web.client.RestTemplate;
 import java.util.ArrayList;
@@ -51,7 +46,6 @@ public class PortfolioManagerApplication {
 
     List<String> lst = new ArrayList<>();
     for(PortfolioTrade tde: trades){
-      System.out.println(tde.getSymbol());
       lst.add(tde.getSymbol());
     }
     // https://chatgpt.com/share/68e22430-e788-8008-b2bb-c1cbd0e161b5
@@ -143,13 +137,46 @@ public class PortfolioManagerApplication {
   }
 
 
+  public static List<TotalReturnsDto> mainReadQuotesHelper(String[] args, List<PortfolioTrade> trades) throws IOException, URISyntaxException {
+    RestTemplate restTemplate = new RestTemplate();
+      List<TotalReturnsDto> tests = new ArrayList<>();
+
+      LocalDate date = LocalDate.parse(args[1]);
+      for (PortfolioTrade t : trades) { // local trades pojo objects. 
+          String uri = prepareUrl(t, date, "1dcd507ff980062dfd4b8e493577b9bc93f841bb");
+
+          TiingoCandle[] results = restTemplate.getForObject(uri, TiingoCandle[].class); // tingocancdle pojo objects. 
+          if (results != null) {
+              tests.add(new TotalReturnsDto(
+                      t.getSymbol(),
+                      results[results.length - 1].getClose()
+              ));
+          }
+      }
+      return tests;
+    }
+
+
   // Note:
   // Remember to confirm that you are getting same results for annualized returns as in Module 3.
+  public static List<String> mainReadQuotes(String[] args)
+  throws IOException, URISyntaxException {
+    ObjectMapper objectMapper = getObjectMapper();
+    List<PortfolioTrade> trades = Arrays.asList( // these are local trades pojo objects.
+          objectMapper.readValue(resolveFileFromResources(args[0]), PortfolioTrade[].class)
+    );
 
-  public static List<String> mainReadQuotes(String[] args) throws IOException, URISyntaxException {
-     return Collections.emptyList();
-  }
 
+
+    List<TotalReturnsDto> sortedByValue = mainReadQuotesHelper(args, trades);
+    Collections.sort(sortedByValue, TotalReturnsDto.closingComparator);
+
+    List<String> stocks = new ArrayList<>();
+    for (TotalReturnsDto trd : sortedByValue) {
+      stocks.add(trd.getSymbol());
+    }
+    return stocks;
+    }
   // TODO:
   //  After refactor, make sure that the tests pass by using these two commands
   //  ./gradlew test --tests PortfolioManagerApplicationTest.readTradesFromJson
@@ -162,7 +189,10 @@ public class PortfolioManagerApplication {
   // TODO:
   //  Build the Url using given parameters and use this function in your code to cann the API.
   public static String prepareUrl(PortfolioTrade trade, LocalDate endDate, String token) {
-     return Collections.emptyList();
+     return "https://api.tiingo.com/tiingo/daily/" + trade.getSymbol()
+     + "/prices?startDate=" + trade.getPurchaseDate().toString()
+     + "&endDate=" + endDate
+     + "&token=" + token;
   }
 
 
@@ -172,6 +202,7 @@ public class PortfolioManagerApplication {
     ThreadContext.put("runId", UUID.randomUUID().toString());
     // String[] v = new String[] { "trades.json" };
       printJsonObject(mainReadFile(args));
+      mainReadQuotes(args);
 
   }
 }
