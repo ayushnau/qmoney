@@ -182,7 +182,10 @@ public class PortfolioManagerApplication {
   //  ./gradlew test --tests PortfolioManagerApplicationTest.readTradesFromJson
   //  ./gradlew test --tests PortfolioManagerApplicationTest.mainReadFile
   public static List<PortfolioTrade> readTradesFromJson(String filename) throws IOException, URISyntaxException {
-     return Collections.emptyList();
+    PortfolioTrade[] ptrade;
+    ObjectMapper obj = getObjectMapper();
+    ptrade = obj.readValue(resolveFileFromResources(filename), PortfolioTrade[].class);
+     return Arrays.asList(ptrade);
   }
 
 
