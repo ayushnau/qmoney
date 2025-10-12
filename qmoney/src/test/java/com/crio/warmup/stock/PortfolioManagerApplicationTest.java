@@ -73,7 +73,6 @@ class PortfolioManagerApplicationTest {
     AnnualizedReturn returns = PortfolioManagerApplication
         .calculateAnnualizedReturns(LocalDate.parse("2018-01-01"),
         trade, 10000.00, 11000.00);
-
     Assertions.assertEquals(returns.getAnnualizedReturn(), 0.0322, 0.0001);
   }
 
@@ -89,7 +88,6 @@ class PortfolioManagerApplicationTest {
   @Test
   public void testAllDebugValues() {
     List<String> responses = PortfolioManagerApplication.debugOutputs();
-    System.out.println(responses);
     Assertions.assertTrue(responses.get(0).contains("trades.json"));
     Assertions.assertTrue(responses.get(1).contains("trades.json"));
     Assertions.assertTrue(responses.get(2).contains("ObjectMapper"));
