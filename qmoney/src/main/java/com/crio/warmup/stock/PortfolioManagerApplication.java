@@ -14,17 +14,13 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.time.LocalDate;
-import java.time.Period;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Collections;
-import java.nio.file.Files;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.apache.logging.log4j.ThreadContext;
 import org.springframework.web.client.RestTemplate;
 import java.util.ArrayList;
@@ -32,6 +28,9 @@ import com.crio.warmup.stock.dto.PortfolioTrade;
 
 
 public class PortfolioManagerApplication {
+
+  public static RestTemplate restTemplate = new RestTemplate();
+  public static PortfolioManager portfolioManager = PortfolioManagerFactory.getPortfolioManager(restTemplate);
 
 
 
@@ -66,8 +65,8 @@ public class PortfolioManagerApplication {
   }
 
   public static String getToken() {
-    // return "1dcd507ff980062dfd4b8e493577b9bc93f841bb";
-    return "0f5c3184eb3633454192c5015cd6a62766e250da";
+    return "1dcd507ff980062dfd4b8e493577b9bc93f841bb";
+    // return "0f5c3184eb3633454192c5015cd6a62766e250da";
   }
 
 
@@ -409,22 +408,23 @@ public class PortfolioManagerApplication {
   // Note:
   // Remember to confirm that you are getting same results for annualized returns as in Module 3.
 
-  public static List<AnnualizedReturn> mainCalculateReturnsAfterRefactor(String[] args)
-      throws Exception {
-       String file = args[0];
-       LocalDate endDate = LocalDate.parse(args[1]);
-      //  String contents = readFileAsString(file);
-      //  ObjectMapper objectMapper = getObjectMapper();
-      //  PortfolioTrade PortfolioTrades  = new ArrayList<>();
-      //  return PortfolioManager.calculateAnnualizedReturn(Arrays.asList(PortfolioTrades), endDate);
-      return Collections.EMPTY_LIST;
-  }
+  public static List<AnnualizedReturn> mainCalculateReturnsAfterRefactor(String[] args) throws Exception {
+    String file = args[0];
+    LocalDate endDate = LocalDate.parse(args[1]);
+    ObjectMapper objectMapper = getObjectMapper();
+    PortfolioTrade[] portfolioTrades = objectMapper.readValue(resolveFileFromResources(args[0]), PortfolioTrade[].class);
+
+    return portfolioManager.calculateAnnualizedReturn(Arrays.asList(portfolioTrades), endDate);
+}
+
 
 
   public static void main(String[] args) throws Exception {
     Thread.setDefaultUncaughtExceptionHandler(new UncaughtExceptionHandler());
     ThreadContext.put("runId", UUID.randomUUID().toString());
     printJsonObject(mainCalculateReturnsAfterRefactor(args));
+
+
 
 }
 

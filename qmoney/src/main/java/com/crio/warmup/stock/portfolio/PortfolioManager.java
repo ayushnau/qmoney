@@ -6,6 +6,7 @@ import com.crio.warmup.stock.dto.PortfolioTrade;
 import java.time.LocalDate;
 import java.util.List;
 
+// this is the interface. like IPORTFOLIO in our exmpale. of the FACTORY Pattern.
 public interface PortfolioManager {
 
 

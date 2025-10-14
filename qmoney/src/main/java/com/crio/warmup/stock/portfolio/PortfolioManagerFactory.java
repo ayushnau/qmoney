@@ -3,6 +3,8 @@ package com.crio.warmup.stock.portfolio;
 
 import org.springframework.web.client.RestTemplate;
 
+
+// this is the factory for generating the instances of portfolio manager. of FACTORY PATTERN;
 public class PortfolioManagerFactory {
 
   // TODO: CRIO_TASK_MODULE_REFACTOR
@@ -10,11 +12,6 @@ public class PortfolioManagerFactory {
   //  Remember, pass along the RestTemplate argument that is provided to the new instance.
 
   public static PortfolioManager getPortfolioManager(RestTemplate restTemplate) {
-
-     return null;
+    return new PortfolioManagerImpl(restTemplate);
+    };
   }
-
-
-
-
-}
