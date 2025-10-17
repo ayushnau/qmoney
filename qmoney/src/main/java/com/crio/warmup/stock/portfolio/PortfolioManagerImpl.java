@@ -156,7 +156,6 @@ public class PortfolioManagerImpl implements PortfolioManager {
         // Calculate total returns
         Double totalReturn = (sellPrice - buyPrice) / buyPrice;
 
-        // Calculate years
         Double numYears = (double) ChronoUnit.DAYS.between(startLocalDate, endLocalDate) / 365;
 
         // Calculate annualized returns using formula
