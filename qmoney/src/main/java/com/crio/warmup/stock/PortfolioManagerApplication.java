@@ -70,8 +70,8 @@ public class PortfolioManagerApplication {
   }
 
   public static String getToken() {
-    return "1dcd507ff980062dfd4b8e493577b9bc93f841bb";
-    // return "0f5c3184eb3633454192c5015cd6a62766e250da";
+    // return "1dcd507ff980062dfd4b8e493577b9bc93f841bb";
+    return "0f5c3184eb3633454192c5015cd6a62766e250da";
   }
 
 
