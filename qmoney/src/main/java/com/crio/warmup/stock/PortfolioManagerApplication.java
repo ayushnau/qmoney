@@ -112,6 +112,7 @@ public class PortfolioManagerApplication {
         .toFile();
   }
 
+
   private static ObjectMapper getObjectMapper() {
     ObjectMapper objectMapper = new ObjectMapper();
     objectMapper.registerModule(new JavaTimeModule());
