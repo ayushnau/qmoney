@@ -3,19 +3,51 @@ package com.crio.warmup.stock.quotes;
 
 import static java.time.temporal.ChronoUnit.DAYS;
 import static java.time.temporal.ChronoUnit.SECONDS;
-
+import com.crio.warmup.stock.dto.AlphavantageCandle;
 import com.crio.warmup.stock.dto.AlphavantageDailyResponse;
 import com.crio.warmup.stock.dto.Candle;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.web.client.RestTemplate;
 
 public class AlphavantageService implements StockQuotesService {
+
+  private String getToken(){
+    return "SSO9VMA91FI17VLN";
+  }
+  private RestTemplate restTemplate;
+  private static final String TOKEN = "SSO9VMA91FI17VLN";
+  private static final String FUNCTION = "TIME_SERIES_DAILY";
+
+
+
+  private static ObjectMapper getObjectMapper() {
+    ObjectMapper objectMapper = new ObjectMapper();
+    objectMapper.registerModule(new JavaTimeModule());
+    return objectMapper;
+  }
+
+
+
+  protected AlphavantageService(RestTemplate restTemplate) {
+    this.restTemplate = restTemplate;
+  } 
+
+  protected String buildUri(String symbol) {
+    String uriTemplate = String.format("https://www.alphavantage.co/query?function=%s&symbol=%s&apikey=%s", 
+        FUNCTION, symbol, TOKEN);
+    
+    return uriTemplate;
+  }
 
   // TODO: CRIO_TASK_MODULE_ADDITIONAL_REFACTOR
   //  Implement the StockQuoteService interface as per the contracts. Call Alphavantage service
@@ -44,6 +76,30 @@ public class AlphavantageService implements StockQuotesService {
   //  1. Write a method to create appropriate url to call Alphavantage service. The method should
   //     be using configurations provided in the {@link @application.properties}.
   //  2. Use this method in #getStockQuote.
+  @Override
+  public List<Candle> getStockQuote(String symbol, LocalDate from, LocalDate to) 
+          throws JsonProcessingException {
+      String url = buildUri(symbol);
+      String apiResponse = restTemplate.getForObject(url, String.class);
+      
+      ObjectMapper mapper = getObjectMapper();
+      
+      Map<LocalDate, AlphavantageCandle> dailyResponses = mapper.readValue(apiResponse, 
+          AlphavantageDailyResponse.class).getCandles();
+      
+      List<Candle> stocks = new ArrayList<>();
+      
+      for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
+          AlphavantageCandle candle = dailyResponses.get(date);
+          
+          if (candle != null) {
+              candle.setDate(date);
+              stocks.add(candle);
+          }
+      }
+      
+      return stocks;
+  }
 
 }
 

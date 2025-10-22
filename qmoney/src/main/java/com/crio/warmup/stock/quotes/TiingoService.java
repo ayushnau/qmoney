@@ -13,6 +13,19 @@ import org.springframework.web.client.RestTemplate;
 
 public class TiingoService implements StockQuotesService {
 
+  private RestTemplate restTemplate;
+  public static String getToken() {
+    return "1dcd507ff980062dfd4b8e493577b9bc93f841bb";
+    // return "0f5c3184eb3633454192c5015cd6a62766e250da";
+  }
+
+  private static ObjectMapper getObjectMapper() {
+    ObjectMapper objectMapper = new ObjectMapper();
+    objectMapper.registerModule(new JavaTimeModule());
+    return objectMapper;
+  }
+
+
 
   protected TiingoService(RestTemplate restTemplate) {
     this.restTemplate = restTemplate;
@@ -32,5 +45,42 @@ public class TiingoService implements StockQuotesService {
 
   // TODO: CRIO_TASK_MODULE_ADDITIONAL_REFACTOR
   //  Write a method to create appropriate url to call the Tiingo API.
+  @Override
+public List<Candle> getStockQuote(String symbol, LocalDate from, LocalDate to)
+        throws JsonProcessingException {
+    List<Candle> stocksStartToEndDate;
+
+    // throw error if start date not before end date
+    if (from.compareTo(to) >= 0) {
+        throw new RuntimeException();
+    }
+
+    // create a url object for the api call
+    String url = buildUri(symbol, from, to);
+
+    String stocks = restTemplate.getForObject(url, String.class);
+    ObjectMapper objectMapper = getObjectMapper();
+
+    TiingoCandle[] stocksStartToEndDateArray = objectMapper.readValue(stocks, TiingoCandle[].class);
+
+    if (stocksStartToEndDateArray != null) {
+        stocksStartToEndDate = Arrays.asList(stocksStartToEndDateArray);
+    } else {
+        stocksStartToEndDate = Arrays.asList(new TiingoCandle[0]);
+    }
+
+    return stocksStartToEndDate;
+}
+protected String buildUri(String symbol, LocalDate startDate, LocalDate endDate) {
+  String uriTemplate = String.format(
+      "https://api.tiingo.com/tiingo/daily/%s/prices?" +
+      "startDate=%s&endDate=%s&token=%s",
+      symbol, startDate, endDate, this.getToken()
+  );
+
+  return uriTemplate;
+}
+
+
 
 }

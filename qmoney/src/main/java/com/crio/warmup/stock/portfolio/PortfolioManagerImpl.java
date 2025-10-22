@@ -34,6 +34,15 @@ import org.springframework.web.client.RestTemplate;
 public class PortfolioManagerImpl implements PortfolioManager {
 
   RestTemplate restTemplate;
+  private StockQuotesService stockQuotesService;
+
+
+
+  PortfolioManagerImpl(StockQuotesService stockQuotesService){
+    this.stockQuotesService = stockQuotesService;
+  }
+
+
 
 
 
@@ -77,21 +86,23 @@ public class PortfolioManagerImpl implements PortfolioManager {
   public List<Candle> getStockQuote(String symbol, LocalDate from, LocalDate to)
   throws JsonProcessingException {
 
-      if (from.compareTo(to) >= 0) {
-        throw new RuntimeException("Start date must be before end date");
-      }
+      // if (from.compareTo(to) >= 0) {
+      //   throw new RuntimeException("Start date must be before end date");
+      // }
 
-      String url = buildUri(symbol, from, to);
+      // String url = buildUri(symbol, from, to);
 
-      TiingoCandle[] stocksStartToEndDate =
-            restTemplate.getForObject(url, TiingoCandle[].class);
+      // TiingoCandle[] stocksStartToEndDate =
+      //       restTemplate.getForObject(url, TiingoCandle[].class);
 
-      if (stocksStartToEndDate == null) {
-        return new ArrayList<Candle>();
-      } else {
-        List<Candle> stock = Arrays.asList(stocksStartToEndDate);
-        return stock;
-      }
+      // if (stocksStartToEndDate == null) {
+      //   return new ArrayList<Candle>();
+      // } else {
+      //   List<Candle> stock = Arrays.asList(stocksStartToEndDate);
+      //   return stock;
+      // }
+
+      return stockQuotesService.getStockQuote(symbol, from, to);
 
 }
 

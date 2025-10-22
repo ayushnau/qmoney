@@ -3,6 +3,8 @@ package com.crio.warmup.stock.quotes;
 
 import org.springframework.web.client.RestTemplate;
 
+
+
 public enum StockQuoteServiceFactory {
 
   // Note: (Recommended reading)
@@ -22,8 +24,16 @@ public enum StockQuoteServiceFactory {
   //  Run the tests using command below and make sure it passes
   //  ./gradlew test --tests StockQuoteServiceFactory
 
-  public StockQuotesService getService(String provider,  RestTemplate restTemplate) {
+  public StockQuotesService getService(String provider, RestTemplate restTemplate) {
+    if (provider == null) {
+      return new AlphavantageService(restTemplate);
+    }
 
-     return null;
+    if (provider.equalsIgnoreCase("tiingo")) {
+      return new TiingoService(restTemplate);
+    } else {
+      return new AlphavantageService(restTemplate);
+    }
   }
+  
 }
